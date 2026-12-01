@@ -1,7 +1,7 @@
 ---
 name: cierre-notas-tupad
 description: >-
-  Calcula la nota final de cierre de cursada de Programación I y II (TUPaD) desde el
+  Calcula la nota final de cierre de cursada de Programación I a IV (TUPaD) desde el
   calificador de Moodle (tup.sied) y arma la planilla de importación de Quinttos más un
   detalle auditable por alumno (promociona / regular 50 / recursa / línea vacía). Usala
   cuando pidan "cerrar la materia", "notas finales", "planilla de cierre", "acta",
@@ -9,7 +9,7 @@ description: >-
   haya que revisar o cambiar las reglas de cierre.
 ---
 
-# Cierre de notas TUPaD (Prog I y II)
+# Cierre de notas TUPaD (Prog I a IV)
 
 Las reglas están en `reglas.md`. Son la única fuente: leelas antes de calcular y no
 apliques ningún criterio que no figure ahí. Si la profesora cambia una regla, actualizá
@@ -25,8 +25,17 @@ encabezado de `reglas.md`.
   La nota se escribe directo en el XML de la hoja, como **texto** igual a una opción del
   desplegable (`"10"`…`"1"`), sin tocar las fotos, los estilos ni el resto del archivo
   (`scripts/quinttos.py`). No uses openpyxl para guardar el acta: borra el desplegable.
-- **Curso de Moodle**: Prog I = 74 y Prog II = 81 en tup.sied (cohorte A2026; ver
-  `aulas.json` de tup-campus-navigator para cohortes nuevas).
+- **Curso de Moodle** en tup.sied (cohorte A2026): Prog I = 74, Prog II = 81,
+  Prog III = 82 y Prog IV = 57. Para cohortes nuevas, ver `aulas.json` de
+  tup-campus-navigator.
+- **Prog IV, oral del P2**: el resultado no está en el aula. Pedile a la profesora la
+  lista de quienes lo desaprobaron y pasala con `--forzar-regular lista.txt`: un alumno
+  por línea, con el email o «APELLIDO NOMBRE» como figura en Moodle, y opcionalmente
+  `;desaprobó el oral del P2`. **Sin esa lista, el cierre de Prog IV promociona de más:
+  avisalo.**
+- En Prog III y IV el P2 tiene desarrollo y cuestionario, y vale la más baja de las dos
+  partes. La tabla de instancias del paso 2 muestra `P2: nota = mín(cuestionario;
+  desarrollo)`. Si una materia no muestra lo que esperás, revisalo antes de calcular.
 
 Carpeta de trabajo: la que indique la usuaria, con el acta adentro. Si no la dice, preguntala.
 

@@ -1,6 +1,6 @@
 # cierre-notas-tupad
 
-Skill de Claude Code que calcula la nota final de cierre de cursada de **Programación I y II (TUPaD)**. Toma las notas del calificador de Moodle (tup.sied) y arma dos planillas:
+Skill de Claude Code que calcula la nota final de cierre de cursada de **Programación I a IV (TUPaD)**. Toma las notas del calificador de Moodle (tup.sied) y arma dos planillas:
 - la planilla de importación de Quinttos;
 - un detalle por alumno que se puede auditar.
 
