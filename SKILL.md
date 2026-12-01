@@ -1,0 +1,83 @@
+---
+name: cierre-notas-tupad
+description: >-
+  Calcula la nota final de cierre de cursada de Programación I y II (TUPaD) desde el
+  calificador de Moodle (tup.sied) y arma la planilla de importación de Quinttos más un
+  detalle auditable por alumno (promociona / regular 50 / recursa / línea vacía). Usala
+  cuando pidan "cerrar la materia", "notas finales", "planilla de cierre", "acta",
+  "importación a Quinttos", "calculá la condición final", "quién promociona", o cuando
+  haya que revisar o cambiar las reglas de cierre.
+---
+
+# Cierre de notas TUPaD (Prog I y II)
+
+Las reglas están en `reglas.md`. Son la única fuente: leelas antes de calcular y no
+apliques ningún criterio que no figure ahí. Si la profesora cambia una regla, actualizá
+`reglas.md` **y** `scripts/calcular_cierre.py` en el mismo paso, y subí la versión del
+encabezado de `reglas.md`.
+
+## Entradas
+- **Acta de Quinttos**: `importacion_calificaciones_*.xlsx`, con la hoja «Importacion»,
+  alumnos desde la fila 4, nombre en E y nota en F. La da la profesora; no se edita a mano.
+- **Curso de Moodle**: Prog I = 74 y Prog II = 81 en tup.sied (cohorte A2026; ver
+  `aulas.json` de tup-campus-navigator para cohortes nuevas).
+
+Carpeta de trabajo: la que indique la usuaria, con el acta adentro. Si no la dice, preguntala.
+
+## Requisitos (para instalarla en otra máquina)
+- La skill **tup-campus-navigator** instalada con su `install.sh`. Esta skill usa el
+  cliente de Moodle de esa skill, su venv y las credenciales de `~/.moodle-skill/.env`
+  de quien la corre. Acá no se guarda ninguna credencial.
+- Un `python` con **openpyxl**: `pip install openpyxl`.
+- Un rol en el curso que pueda ver el calificador **completo**, como el de
+  profesora o coordinación. Con el rol de tutor, `gradereport_user_get_grade_items` puede
+  devolver `nopermissiontoviewgrades` para las comisiones ajenas, y el cierre sale
+  incompleto. Si pasa, avisá y no calcules con datos parciales.
+
+## Pasos
+
+Los scripts usan el venv de tup-campus-navigator para bajar los datos, porque ese venv
+tiene httpx, y el `python` del sistema para calcular, porque ese tiene openpyxl.
+
+```bash
+S=~/.claude/skills/cierre-notas-tupad/scripts
+VENV=~/.claude/skills/tup-campus-navigator/.venv/Scripts/python.exe
+cd "<carpeta de cierre>"
+
+# 1. Bajar el calificador. Siempre fresco: un export viejo deja afuera notas cargadas después.
+$VENV $S/bajar_calificador.py 74 _datos/calificador_74.json
+
+# 2. Revisar cómo quedó clasificada cada instancia (P1 / P2 / TPI / EXT / excluir)
+python $S/calcular_cierre.py _datos/calificador_74.json <acta.xlsx> Prog_1/Calculado Prog1 --solo-instancias
+
+# 3. Calcular
+python $S/calcular_cierre.py _datos/calificador_74.json <acta.xlsx> Prog_1/Calculado Prog1
+```
+
+**El paso 2 no se saltea.** La clasificación se hace por el nombre del ítem: «primer
+parcial», «segundo parcial», «trabajo integrador», «extraordinari», y se excluyen
+«modelo», «simulacro» y «borrado». Si hay una instancia nueva o mal nombrada, se corrige
+con `--instancias override.json`, por ejemplo
+`{"23513": "P1", "23513_ext": true, "21534": "excluir"}`. Mostrale la tabla a la usuaria
+si aparece algo raro, como una instancia extraordinaria con 0 notas cargadas cuando la
+fecha ya pasó.
+
+## Salidas (en `<carpeta>/Calculado/`)
+- `<acta>_CALCULADO.xlsx`: copia del acta con la columna F completa, lista para importar.
+  No pisa el acta original.
+- `Detalle_cierre_<etiqueta>.xlsx`, con estas hojas:
+  - **Cierre**: una fila por alumno del acta, con P1, P2 y TPI, la instancia de donde
+    salió cada nota, si rindió extraordinaria, la condición, la nota 0 a 100, la
+    calificación de Quinttos y el motivo.
+  - **Resumen**
+  - **En Moodle, no en el acta**
+  - **Instancias**
+
+## Antes de entregar
+1. Revisá los cruces «parcial (revisar)»: cada nombre del acta contra el de Moodle.
+2. Cruzá «no está en Moodle» con «En Moodle, no en el acta». A veces es la misma persona
+   cargada con otro nombre, por ejemplo «PEREZ JUAN» en el acta y «PEREZ JUAN CARLOS» en
+   Moodle. Eso lo confirma la usuaria; no se asume.
+3. Si había una planilla de cierre anterior, compará y explicá cada cambio. La causa
+   típica es un TPI corregido después del export anterior.
+4. No cargues nada en Quinttos ni en Moodle: la importación la hace la profesora.
