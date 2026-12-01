@@ -49,6 +49,30 @@ Carpeta de trabajo: la que indique la usuaria, con el acta adentro. Si no la dic
   devolver `nopermissiontoviewgrades` para las comisiones ajenas, y el cierre sale
   incompleto. Si pasa, avisá y no calcules con datos parciales.
 
+## Paso 0: ¿hubo instancia oral? (no se saltea)
+Antes de calcular, preguntá: **«¿En algún examen de esta materia hubo instancia oral?»**
+Por ejemplo, el P2 de Prog IV. El resultado del oral no está en el aula.
+
+Si la respuesta es sí:
+1. Pedí **la planilla o el link de cada tutor** donde quedó registrado el oral, comisión
+   por comisión. Puede ser un .xlsx o .csv que suba, o un link de Google Sheets. Si el
+   link no se puede leer (está privado), pedí que lo descarguen como .xlsx o que lo
+   compartan como «cualquier persona con el link».
+2. **Verificá la instancia.** Para cada alumno con oral, mostrá en una tabla la nota del
+   aula de ese examen y lo que dice la planilla del oral. Marcá lo que no cierra: alumnos
+   de la planilla que no están en el aula, alumnos que rindieron en el aula pero no
+   figuran en la planilla, o resultados ambiguos.
+3. **Pedí que confirmen qué nota queda para esa instancia**, alumno por alumno o en
+   bloque, por ejemplo: «los que tienen las dos preguntas bien quedan con la nota del
+   aula; los que tienen una sola van con REGULAR». No completes nada por tu cuenta.
+4. Escribí lo confirmado en `ajustes_<materia>.csv`, en la carpeta de trabajo, y pasalo
+   con `--ajustes`. Una línea por alumno: `alumno;examen;nota;motivo`, donde examen es
+   P1, P2 o TPI, nota va de 0 a 100 o es REGULAR, y el motivo cita la fuente («oral
+   27/11, planilla C4-05»). El archivo queda como registro de qué se confirmó.
+
+Si alguna comisión no mandó la planilla, calculá igual, pero en el resumen decí
+explícitamente qué comisiones quedaron **sin verificar el oral**.
+
 ## Pasos
 
 Los scripts usan el venv de tup-campus-navigator para bajar los datos, porque ese venv
@@ -65,7 +89,7 @@ $VENV $S/bajar_calificador.py 74 _datos/calificador_74.json
 # 2. Revisar cómo quedó clasificada cada instancia (P1 / P2 / TPI / EXT / excluir)
 python $S/calcular_cierre.py _datos/calificador_74.json <acta.xlsx> Prog_1/Calculado Prog1 --solo-instancias
 
-# 3. Calcular
+# 3. Calcular (agregá --ajustes ajustes_<materia>.csv si hubo oral; ver paso 0)
 python $S/calcular_cierre.py _datos/calificador_74.json <acta.xlsx> Prog_1/Calculado Prog1
 ```
 
