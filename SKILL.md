@@ -87,3 +87,11 @@ fecha ya pasó.
 3. Si había una planilla de cierre anterior, compará y explicá cada cambio. La causa
    típica es un TPI corregido después del export anterior.
 4. No cargues nada en Quinttos ni en Moodle: la importación la hace la profesora.
+
+## Versión para tutores
+Existe la skill gemela **cierre-notas-tutor** (github.com/CinRigoniG/cierre-notas-tutor),
+que hace el mismo cálculo solo para la comisión del tutor. Usa estos mismos scripts con
+`--comision C1-05` o `--mis-comisiones` en `bajar_calificador.py`, y `--comision` en
+`calcular_cierre.py`; el acta es opcional y se pasa `-` si no hay. Las reglas y los
+scripts tienen que ser **idénticos** en las dos: si cambiás algo acá, copiá
+`reglas.md` y `scripts/*.py` a la del tutor y subí las dos.
