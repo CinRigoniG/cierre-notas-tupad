@@ -28,14 +28,12 @@ encabezado de `reglas.md`.
 - **Curso de Moodle** en tup.sied (cohorte A2026): Prog I = 74, Prog II = 81,
   Prog III = 82 y Prog IV = 57. Para cohortes nuevas, ver `aulas.json` de
   tup-campus-navigator.
-- **Prog IV, oral del P2**: el resultado no está en el aula. Pedile a la profesora la
-  lista de quienes lo desaprobaron y pasala con `--forzar-regular lista.txt`: un alumno
-  por línea, con el email o «APELLIDO NOMBRE» como figura en Moodle, y opcionalmente
-  `;desaprobó el oral del P2`. **Sin esa lista, el cierre de Prog IV promociona de más:
-  avisalo.**
-- En Prog III y IV el P2 tiene desarrollo y cuestionario, y vale la más baja de las dos
-  partes. La tabla de instancias del paso 2 muestra `P2: nota = mín(cuestionario;
-  desarrollo)`. Si una materia no muestra lo que esperás, revisalo antes de calcular.
+- **Prog III y IV**: el P2 tiene desarrollo, cuestionario y **oral**. Con el desarrollo
+  aprobado y el oral aprobado, el parcial vale **la nota del cuestionario**. Con el oral
+  desaprobado, queda regular. Si el oral no está confirmado, el alumno queda **Pendiente**
+  (ver la tabla en `reglas.md`). La tabla de instancias del paso 2 muestra
+  `P2: nota = desarrollo + cuestionario + oral`. Si una materia no muestra lo que
+  esperás, revisalo antes de calcular.
 
 Carpeta de trabajo: la que indique la usuaria, con el acta adentro. Si no la dice, preguntala.
 
@@ -62,16 +60,29 @@ Si la respuesta es sí:
    aula de ese examen y lo que dice la planilla del oral. Marcá lo que no cierra: alumnos
    de la planilla que no están en el aula, alumnos que rindieron en el aula pero no
    figuran en la planilla, o resultados ambiguos.
-3. **Pedí que confirmen qué nota queda para esa instancia**, alumno por alumno o en
-   bloque, por ejemplo: «los que tienen las dos preguntas bien quedan con la nota del
-   aula; los que tienen una sola van con REGULAR». No completes nada por tu cuenta.
-4. Escribí lo confirmado en `ajustes_<materia>.csv`, en la carpeta de trabajo, y pasalo
-   con `--ajustes`. Una línea por alumno: `alumno;examen;nota;motivo`, donde examen es
-   P1, P2 o TPI, nota va de 0 a 100 o es REGULAR, y el motivo cita la fuente («oral
-   27/11, planilla C4-05»). El archivo queda como registro de qué se confirmó.
+3. **Preguntá las condiciones de aprobación del oral.** No las supongas: pueden cambiar
+   de un examen a otro, por ejemplo «las dos preguntas conceptuales bien» o «al menos
+   una». Con esas condiciones, mostrá qué alumnos quedarían con el oral aprobado y cuáles
+   con el oral desaprobado según la planilla.
+4. **Pedí que confirmen el resultado del oral y la nota que queda**, alumno por alumno o
+   en bloque. No completes nada por tu cuenta.
+5. Escribí lo confirmado en `ajustes_<materia>.csv`, en la carpeta de trabajo, y pasalo
+   con `--ajustes`. Un ajuste por línea, `alumno;examen;nota;motivo`:
+   - `alumno;ORAL-P2;APROBADO;oral 27/11, planilla C4-05`: con el desarrollo aprobado,
+     el parcial vale el cuestionario.
+   - `alumno;ORAL-P2;DESAPROBADO;oral 27/11, planilla C4-05`: queda regular (50).
+   - `alumno;P2;75;motivo`: una nota confirmada para el examen, que reemplaza todo lo
+     anterior. También vale `P1` o `TPI`.
+   - `alumno;REGULAR;;motivo`: no puede promocionar.
 
-Si alguna comisión no mandó la planilla, calculá igual, pero en el resumen decí
-explícitamente qué comisiones quedaron **sin verificar el oral**.
+   La primera línea es un comentario con las condiciones de aprobación, por ejemplo
+   `# Oral P2: aprobado = las dos preguntas conceptuales bien (confirmado por X)`.
+   Queda en la hoja Resumen del detalle. El archivo queda como registro de qué se
+   confirmó.
+
+Si alguna comisión no mandó la planilla, calculá igual: los alumnos que dependían del
+oral para promocionar quedan **Pendiente**, con la línea vacía. En el resumen decí
+cuántos son y de qué comisiones.
 
 ## Pasos
 
