@@ -16,7 +16,9 @@ cambia acá y en reglas.md a la vez.
 """
 import json, re, sys, unicodedata, shutil, pathlib
 from decimal import Decimal, ROUND_HALF_UP
-import openpyxl
+import openpyxl, warnings
+import quinttos
+warnings.filterwarnings("ignore", message="Data Validation extension")
 from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.utils import get_column_letter
 
@@ -149,7 +151,8 @@ def main():
                       "sin_notas": max(best[k][0] for k in best) == 0}
 
     # acta
-    wb = openpyxl.load_workbook(acta_p)
+    quinttos.opciones_desplegable(acta_p)  # corta acá si el acta no es la original de Quinttos
+    wb = openpyxl.load_workbook(acta_p, read_only=True)
     ws = wb["Importacion"]
     acta = []
     for row in range(4, ws.max_row + 1):
@@ -159,7 +162,7 @@ def main():
                          "matricula": ws.cell(row, 2).value, "documento": ws.cell(row, 3).value})
     cruce = cruzar(acta, cal["alumnos"])
 
-    filas = []
+    filas, notas_q = [], {}
     for r in acta:
         al, tipo = cruce.get(r["fila"], (None, ""))
         f = dict(r, cruce=tipo or "no está en Moodle")
@@ -176,11 +179,11 @@ def main():
         else:
             f.update(condicion="No está en Moodle", nota=None, quinttos=None, motivo="no se encontró en el aula: línea vacía")
         filas.append(f)
-        ws.cell(r["fila"], 6).value = f["quinttos"]
+        notas_q[r["fila"]] = None if f["quinttos"] is None else str(f["quinttos"])
 
     out_dir.mkdir(parents=True, exist_ok=True)
     imp_out = out_dir / f"{acta_p.stem}_CALCULADO.xlsx"
-    wb.save(imp_out)
+    quinttos.escribir(acta_p, imp_out, notas_q)
 
     # detalle
     wd = openpyxl.Workbook(); d = wd.active; d.title = "Cierre"

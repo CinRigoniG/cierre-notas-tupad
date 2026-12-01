@@ -17,8 +17,14 @@ apliques ningún criterio que no figure ahí. Si la profesora cambia una regla, 
 encabezado de `reglas.md`.
 
 ## Entradas
-- **Acta de Quinttos**: `importacion_calificaciones_*.xlsx`, con la hoja «Importacion»,
-  alumnos desde la fila 4, nombre en E y nota en F. La da la profesora; no se edita a mano.
+- **Acta de Quinttos**: `importacion_calificaciones_*.xlsx` **tal como sale de Quinttos**,
+  con la hoja «Importacion» (alumnos desde la fila 4, nombre en E y nota en F) y la hoja
+  oculta «instanciaNNNN», que tiene la lista del desplegable. Si el archivo pasó por
+  openpyxl o por otra herramienta que pierde la validación de datos, el script se corta y
+  pide el original.
+  La nota se escribe directo en el XML de la hoja, como **texto** igual a una opción del
+  desplegable (`"10"`…`"1"`), sin tocar las fotos, los estilos ni el resto del archivo
+  (`scripts/quinttos.py`). No uses openpyxl para guardar el acta: borra el desplegable.
 - **Curso de Moodle**: Prog I = 74 y Prog II = 81 en tup.sied (cohorte A2026; ver
   `aulas.json` de tup-campus-navigator para cohortes nuevas).
 
