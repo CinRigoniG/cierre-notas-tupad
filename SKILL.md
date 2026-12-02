@@ -127,7 +127,8 @@ fecha ya pasó.
 1. Revisá los cruces «parcial (revisar)»: cada nombre del acta contra el de Moodle.
 2. Cruzá «no está en Moodle» con «En Moodle, no en el acta». A veces es la misma persona
    cargada con otro nombre, por ejemplo «PEREZ JUAN» en el acta y «PEREZ JUAN CARLOS» en
-   Moodle. Eso lo confirma la usuaria; no se asume.
+   Moodle. Eso lo confirma la usuaria; no se asume. Si confirma, se anota en `cruces_<materia>.csv` (una línea
+   `APELLIDO NOMBRE del acta;email en Moodle;motivo`) y se recalcula con `--cruces`.
 3. Si había una planilla de cierre anterior, compará y explicá cada cambio. La causa
    típica es un TPI corregido después del export anterior.
 4. No cargues nada en Quinttos ni en Moodle: la importación la hace la profesora.
